@@ -56,13 +56,20 @@ internal class TobiiDllResolver
 
     public string LocateNewestTobiiGameHub(string dirPath, Version? force = null)
     {
-        var regex = new Regex(@"app-([0-9]+\.[0-9]+\.[0-9])-?.*");
+        // Newer TobiiGameHub installs use a stable "current" directory instead of app-x.y.z folders.
+        var regex = new Regex(@"^app-([0-9]+\.[0-9]+\.[0-9])(?:[-.].*)?$", RegexOptions.IgnoreCase);
         var dirs = Directory.GetDirectories(dirPath);
         var highestVersion = new Version(0, 0, 0);
         var highestVersionDir = "";
         foreach (var dir in dirs)
         {
             var dirName = Path.GetFileName(dir);
+            if (force == null && string.Equals(dirName, "current", StringComparison.OrdinalIgnoreCase))
+            {
+                logger.LogTrace("Found Tobii GameHub current directory");
+                return dir;
+            }
+
             var versPart = regex.Match(dirName).Groups[1].Value;
             if (Version.TryParse(versPart, out var version))
             {
