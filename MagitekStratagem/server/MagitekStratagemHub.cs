@@ -1,4 +1,5 @@
 using MagitekStratagemServer.Services;
+using MagitekStratagemServer.Trackers.OpentrackUdp;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
 
@@ -39,14 +40,19 @@ namespace MagitekStratagemServer.Hubs
             return base.OnDisconnectedAsync(exception);
         }
 
-        public async Task StartTracking(string fullName)
+        public async Task StartTracking(string fullName, int openTrackPort = 4242)
         {
-            logger.LogDebug($"{Context.ConnectionId}: StartTracking: {fullName}");
+            logger.LogDebug($"{Context.ConnectionId}: StartTracking: {fullName} on port {openTrackPort}");
             var trackerService = trackerServiceProvider.GetTracker(fullName);
 
             if (trackerService == null || trackerService.IsTracking)
             {
                 return;
+            }
+
+            if (trackerService is OpentrackUdpService opentrackService)
+            {
+                opentrackService.Port = openTrackPort;
             }
 
             trackerService.StartTracking(
@@ -97,6 +103,22 @@ namespace MagitekStratagemServer.Hubs
             {
                 await Clients.All.SendAsync("TrackingStopped", fullName);
             }
+        }
+
+        public Task SetOpentrackPort(int port)
+        {
+            if (port < 1 || port > 65535)
+            {
+                return Task.CompletedTask;
+            }
+
+            var trackerService = trackerServiceProvider.GetTracker(typeof(OpentrackUdpService).FullName!);
+            if (trackerService is OpentrackUdpService opentrackService)
+            {
+                opentrackService.UpdatePort(port);
+            }
+
+            return Task.CompletedTask;
         }
 
         public async Task GetTrackerServices()

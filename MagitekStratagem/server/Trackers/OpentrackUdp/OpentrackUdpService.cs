@@ -14,12 +14,29 @@ namespace MagitekStratagemServer.Trackers.OpentrackUdp
         private Thread? _listenerThread;
         private bool _listening;
         private readonly object _lock = new();
-        private const int OpentrackPort = 4242; // Default opentrack UDP port
+        private const int DefaultOpentrackPort = 4242; // Default opentrack UDP port
         private OpentrackUdpHeadPose _lastPose;
         private long _lastPoseTimestamp;
 
+        public int Port { get; set; } = DefaultOpentrackPort;
+
         public OpentrackUdpService(ILoggerFactory loggerFactory) : base(loggerFactory)
         {
+        }
+
+        public void UpdatePort(int port)
+        {
+            if (port < 1 || port > 65535 || port == Port)
+            {
+                return;
+            }
+
+            Port = port;
+            if (IsTracking)
+            {
+                StopListener();
+                StartListener();
+            }
         }
 
         public override void DoDispose()
@@ -29,6 +46,11 @@ namespace MagitekStratagemServer.Trackers.OpentrackUdp
 
         public override void DoStartTracking()
         {
+            if (Port < 1 || Port > 65535)
+            {
+                Port = DefaultOpentrackPort;
+            }
+
             IsTracking = true;
             StartListener();
         }
@@ -66,7 +88,7 @@ namespace MagitekStratagemServer.Trackers.OpentrackUdp
                 return;
             }
             _listening = true;
-            _udpClient = new UdpClient(OpentrackPort);
+            _udpClient = new UdpClient(Port);
             _listenerThread = new Thread(ListenLoop) { IsBackground = true };
             _listenerThread.Start();
         }

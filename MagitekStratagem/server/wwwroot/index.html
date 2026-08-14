@@ -34,6 +34,10 @@
         <select id="servicesSelect">
         </select>
         <button id="refreshServicesButton" onclick="refreshTrackers()" title="Refresh tracker services">⟳</button>
+        <div>
+            <label for="opentrackPort">OpenTrack port:</label>
+            <input id="opentrackPort" type="number" min="1" max="65535" step="1" value="4242">
+        </div>
     </div>
     <div id="screen" style="position: relative; width: 800px; height: 400px; border: 1px solid black;">
         <canvas id="mainCanvas" width="800" height="400"

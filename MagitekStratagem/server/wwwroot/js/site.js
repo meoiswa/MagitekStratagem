@@ -9,6 +9,7 @@ const screen = document.getElementById("screen");
 const mainCanvas = document.getElementById("mainCanvas");
 const mainCtx = mainCanvas.getContext("2d");
 const servicesSelect = document.getElementById("servicesSelect");
+const opentrackPort = document.getElementById("opentrackPort");
 const lastTimestamp = document.getElementById("lastTimestamp");
 const lastX = document.getElementById("lastX");
 // Redraw canvas on window resize and tracker change
@@ -252,12 +253,17 @@ connection.on("TrackingStopped", (name) => {
 
 startEyeTracking = () => {
   let name = servicesSelect.value;
+  let port = Number(opentrackPort.value);
   console.log("Start tracking: " + name);
   if (!connection || !connection.invoke) {
     console.warn("SignalR connection not ready");
     return;
   }
-  connection.invoke("StartTracking", name).catch((err) => {
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    console.warn("OpenTrack port must be an integer between 1 and 65535");
+    return;
+  }
+  connection.invoke("StartTracking", name, port).catch((err) => {
     console.error(err.toString());
   });
 };

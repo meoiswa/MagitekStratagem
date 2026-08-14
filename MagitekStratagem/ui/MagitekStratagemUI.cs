@@ -363,6 +363,25 @@ namespace MagitekStratagemPlugin
         }
 
         ImGui.NewLine();
+        ImGui.Text("OpenTrack UDP Port");
+        var opentrackPort = plugin.Configuration.OpentrackPort;
+        if (ImGui.InputInt("##opentrackport", ref opentrackPort, 1, 10))
+        {
+          if (opentrackPort < 1)
+          {
+            opentrackPort = 1;
+          }
+          if (opentrackPort > 65535)
+          {
+            opentrackPort = 65535;
+          }
+
+          plugin.Configuration.OpentrackPort = opentrackPort;
+          plugin.Configuration.Save();
+          _ = plugin.SignalRService.UpdateOpentrackPort(opentrackPort);
+        }
+
+        ImGui.NewLine();
         ImGui.Text("Max Pitch Angle (degrees)");
         var maxPitch = plugin.Configuration.MaxPitchAngle;
         if (ImGui.SliderInt("##maxpitch", ref maxPitch, 1, 90))

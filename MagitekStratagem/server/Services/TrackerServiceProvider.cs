@@ -28,8 +28,17 @@ namespace MagitekStratagemServer.Services
                 logger.LogError($"Invalid tracker type: {t?.FullName}");
                 return null;
             }
+            ITrackerService? tracker;
+            try
+            {
+                tracker = Activator.CreateInstance(t, loggerFactory) as ITrackerService;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, $"Error creating instance of tracker: {t.FullName}");
+                return null;
+            }
 
-            var tracker = Activator.CreateInstance(t, loggerFactory) as ITrackerService;
             if (tracker != null)
             {
                 logger.LogTrace($"Initialized Tracker: {tracker.Name}");

@@ -170,13 +170,30 @@ namespace MagitekStratagemPlugin
       }
     }
 
+    public async Task UpdateOpentrackPort(int port)
+    {
+      if (connection.State != HubConnectionState.Connected)
+      {
+        return;
+      }
+
+      try
+      {
+        await connection.InvokeAsync("SetOpentrackPort", port);
+      }
+      catch (Exception ex)
+      {
+        Service.PluginLog.Error(ex, "Failed to update OpenTrack port");
+      }
+    }
+
     public async Task StartTracking(TrackerService service)
     {
       Service.PluginLog.Debug($"StartTracking: {service.FullName}");
       if (connection.State == HubConnectionState.Connected && !service.IsTracking && !service.PendingRequest)
       {
         service.PendingRequest = true;
-        await connection.InvokeAsync("StartTracking", service.FullName);
+        await connection.InvokeAsync("StartTracking", service.FullName, Configuration.OpentrackPort);
       }
     }
 

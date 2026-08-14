@@ -31,6 +31,7 @@ namespace MagitekStratagemPlugin
     public bool OverrideSoftTargetAlways { get; set; } = false;
     public string SelectedTrackerFullName { get; set; } = string.Empty;
     public string SelectedTrackerName { get; set; } = string.Empty;
+    public int OpentrackPort { get; set; } = 4242;
 
   // Tracker-based gaze settings
   public bool UseHeadRotationAsGaze { get; set; } = false;
