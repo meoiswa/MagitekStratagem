@@ -45,7 +45,13 @@ namespace MagitekStratagemPlugin
                         LastGazeScreenPos = CalculateGazeScreenPos(size, activeTracker.LastGazePos);
                     }
 
-                    if (configuration.Enabled && Service.Condition.Any() && player != null && !WatchingAnyCutscene())
+                    if (WatchingAnyCutscene())
+                    {
+                        ClosestMatch = null;
+                        IsRaycasted = false;
+                        UpdateHighlight();
+                    }
+                    else if (configuration.Enabled && Service.Condition.Any() && player != null)
                     {
                         ProcessGaze(player, LastGazeScreenPos);
                     }
@@ -91,11 +97,11 @@ namespace MagitekStratagemPlugin
 
         private bool WatchingAnyCutscene()
         {
-            return Service.Condition[ConditionFlag.OccupiedInCutSceneEvent] ||
-              Service.Condition[ConditionFlag.WatchingCutscene] ||
-              Service.Condition[ConditionFlag.OccupiedInEvent] ||
-              Service.Condition[ConditionFlag.WatchingCutscene] ||
-              Service.Condition[ConditionFlag.WatchingCutscene78];
+            return Service.Condition.Any(
+                ConditionFlag.OccupiedInCutSceneEvent,
+                ConditionFlag.WatchingCutscene,
+                ConditionFlag.WatchingCutscene78,
+                ConditionFlag.OccupiedInEvent);
         }
 
         private void ProcessGaze(IGameObject player, Vector2 screenGazePos)
